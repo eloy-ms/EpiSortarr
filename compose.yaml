@@ -1,0 +1,24 @@
+services:
+  episode-sorter:
+    build: .
+    image: episortarr:local
+    container_name: episode-sorter
+    restart: unless-stopped
+    mem_limit: 8g
+    network_mode: host
+    volumes:
+      - ${MEDIA_DIR:-./media}:/data/remuxes:rw
+      - ./config/cache:/root/.cache:rw
+      - ./src:/app/src:ro
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-993}"  # Host 'render' group GID for GPU access (getent group render)
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - PORT=${PORT:-9921}
+      - HOST=${HOST:-0.0.0.0}

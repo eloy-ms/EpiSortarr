@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EpiSortarr</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #151e32;
+      --card-border: #22304d;
+      --card-hover: #1c2842;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 98%;
+      max-width: 1840px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0d1322;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+    .btn-secondary:hover {
+      background: var(--card-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Folders list */
+    .folder-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .folder-pill {
+      background: #0d1322;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.825rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .folder-pill:hover {
+      border-color: var(--primary);
+      background: #18233c;
+    }
+
+    .folder-pill.active {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.4);
+    }
+
+    .folder-pill .pill-check {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      line-height: 12px;
+      border: 1px solid var(--text-muted);
+      border-radius: 3px;
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: bold;
+    }
+
+    .folder-pill.active .pill-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .selected-tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      min-height: 28px;
+    }
+
+    .folder-tag {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.825rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .folder-tag .tag-remove {
+      cursor: pointer;
+      color: #94a3b8;
+      font-weight: bold;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .folder-tag .tag-remove:hover {
+      color: var(--danger);
+    }
+
+    .badge-disc {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mkv-badge {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    .tab-btn.active {
+      background: var(--primary) !important;
+      color: white !important;
+      border-color: var(--primary) !important;
+    }
+
+    .pill-candidate {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-excluded {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+
+    /* Density Matrix */
+    .density-table {
+      border-collapse: separate;
+      border-spacing: 2px;
+      font-size: 0.78rem;
+      width: 100%;
+      min-width: 840px;
+    }
+
+    .density-table th, .density-table td {
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .density-table th {
+      background: #0d1322;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+
+    .density-table .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      background: #0f172a;
+      z-index: 16;
+      text-align: left;
+      min-width: 200px;
+      max-width: 280px;
+      width: 220px;
+      border-right: 1px solid var(--card-border);
+    }
+
+    .density-table .sticky-col-2 {
+      position: sticky;
+      left: 220px;
+      background: #0f172a;
+      z-index: 16;
+      text-align: center;
+      min-width: 100px;
+      border-right: 2px solid var(--card-border);
+    }
+
+    .density-table thead .sticky-col-1,
+    .density-table thead .sticky-col-2 {
+      z-index: 20;
+    }
+
+    .density-cell {
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      min-width: 44px;
+      height: 34px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      position: relative;
+    }
+
+    .density-cell:hover {
+      outline: 2px solid #60a5fa !important;
+      outline-offset: -2px;
+      transform: scale(1.08);
+      z-index: 10;
+    }
+
+    .density-cell.selected {
+      outline: 2px solid #10b981 !important;
+      outline-offset: -2px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    /* Three-Band Layout: Left (Discovered Files), Center (Main Flow), Right (Heuristics) */
+    .three-band-layout {
+      display: grid;
+      grid-template-columns: 370px minmax(580px, 1020px) 330px;
+      gap: 20px;
+      justify-content: center;
+      align-items: start;
+    }
+
+    .layout-left-band {
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .layout-left-band .card {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 40px);
+    }
+
+    .layout-left-band .file-preview-list {
+      flex: 1;
+      max-height: calc(100vh - 165px);
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .layout-center-band {
+      min-width: 0;
+    }
+
+    .layout-right-band {
+      position: sticky;
+      top: 20px;
+    }
+
+    .layout-right-band .card {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 1440px) {
+      .three-band-layout {
+        grid-template-columns: 330px minmax(460px, 1fr) 300px;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .three-band-layout {
+        grid-template-columns: 1fr;
+      }
+      .layout-left-band, .layout-right-band {
+        position: static;
+        max-height: none;
+      }
+      .layout-left-band {
+        order: 2;
+      }
+      .layout-center-band {
+        order: 1;
+      }
+      .layout-right-band {
+        order: 3;
+      }
+    }
+
+    .heuristics-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .heuristics-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .heuristics-group {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .heuristics-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 6px;
+      padding-bottom: 0;
+    }
+    .heuristics-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .sub-label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* File summary */
+    .file-preview-list {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      background: #0d1322;
+      border-radius: 8px;
+      padding: 6px;
+      border: 1px solid var(--card-border);
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .file-preview-item {
+      display: flex;
+      flex-direction: column;
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.15s;
+    }
+    .file-preview-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .file-preview-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      background: #0d1322;
+      border-radius: 9999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .log-terminal {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 10px;
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .log-info { color: #93c5fd; }
+    .log-success { color: #86efac; }
+    .log-warning { color: #fde047; }
+    .log-error { color: #fca5a5; }
+
+    /* Results Table */
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .results-table th, .results-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .results-table th {
+      background: #0d1322;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .confidence-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .conf-high {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .conf-med {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .conf-low {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Accordion */
+    details {
+      background: #0d1322;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    .radio-label input {
+      width: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 100;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-icon">ES</div>
+        <div>
+          <h1>EpiSortarr</h1>
+          <p>Unopinionated AI TV Rip Disambiguation & Ordering Engine</p>
+        </div>
+      </div>
+      <div>
+        <span class="badge-status" id="server-status">
+          <span class="badge-dot"></span> Port 9921 Active
+        </span>
+      </div>
+    </header>
+
+    <div class="three-band-layout">
+      <!-- LEFT BAND: Discovered Files Preview & Selection -->
+      <aside class="layout-left-band">
+        <div class="card" id="discovered-files-card">
+          <div class="card-title" style="margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>📁 Discovered Files</span>
+            </div>
+            <div style="display: flex; gap: 4px;">
+              <button class="btn btn-secondary" style="padding: 2px 7px; font-size: 0.72rem;" onclick="selectAllCandidates(true)" title="Select all files as candidates">All</button>
+              <button class="btn btn-secondary" style="padding: 2px 7px; font-size: 0.72rem;" onclick="selectAllCandidates(false)" title="Deselect all files">None</button>
+              <button class="btn btn-secondary" style="padding: 2px 7px; font-size: 0.72rem;" onclick="resetAutoFilterCandidates()" title="Reset to auto heuristic filters">Reset</button>
+            </div>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span><strong id="preview-candidate-count" style="color: var(--success); font-weight: 700;">0</strong> of <span id="preview-total-count">0</span> candidates</span>
+            <span style="font-size: 0.72rem;"><span id="preview-folder-count">0</span> discs</span>
+          </div>
+          <div id="file-summary" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+            <div class="file-preview-list" id="file-preview-list">
+              <div style="color: var(--text-muted); padding: 36px 16px; text-align: center; font-size: 0.82rem;">
+                <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.5;">💿</div>
+                <strong>No Discs Selected</strong>
+                <div style="font-size: 0.75rem; opacity: 0.7; margin-top: 4px;">Click ripped disc folders in the center panel to discover video files.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER BAND: Steps 1, 2, 3 Flow -->
+      <main class="layout-center-band">
+        <!-- Source Selection Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>1. Select Ripped Source Folders (Discs)</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="autoSelectSeasonDiscs()" title="Auto-select all discs for detected series and season">💿 Select All Season Discs</button>
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="clearFolderSelection()">Clear</button>
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="loadFolderBrowser()">Refresh</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Available Ripped Folders in Remuxes <span style="font-weight: normal; color: var(--text-muted); font-size: 0.8rem;">(Click to toggle multiple discs)</span></label>
+            <div class="folder-pills" id="folder-pills">
+              <span style="font-size: 0.85rem; color: var(--text-muted);">Loading folders...</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Selected Source Folders (<span id="selected-folders-count">0</span> selected)</label>
+            <div id="selected-folders-tags" class="selected-tags-container">
+              <span style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">No folders selected. Click folder pills above or add path below.</span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 6px;">
+              <input type="text" id="folder-input" placeholder="Type or paste folder path, e.g. /data/remuxes/The Vampire Diaries Season 1 Disc 1" onkeydown="if(event.key==='Enter'){addFolderFromInput(); event.preventDefault();}">
+              <button class="btn btn-secondary" onclick="addFolderFromInput()" style="white-space: nowrap;">+ Add Path</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TMDB & Parameters Card -->
+        <div class="card">
+          <div class="card-title">2. Target Series & Season Details</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="series-input">Series Title (TMDB)</label>
+          <input type="text" id="series-input" placeholder="The Vampire Diaries">
+        </div>
+        <div class="form-group">
+          <label for="season-input">Season Number</label>
+          <input type="number" id="season-input" value="1" min="1" max="99">
+        </div>
+      </div>
+
+      <details>
+        <summary>Advanced Inference & Audio Parameters</summary>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label for="device-input">Inference Device</label>
+            <select id="device-input">
+              <option value="auto">Auto (GPU if available, else CPU)</option>
+              <option value="gpu">GPU (Intel Arc / CUDA)</option>
+              <option value="cpu">CPU</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="whisper-model-input">Whisper Model</label>
+            <select id="whisper-model-input">
+              <option value="base.en">base.en (fast & accurate)</option>
+              <option value="tiny.en">tiny.en (ultra light)</option>
+              <option value="small.en">small.en (higher accuracy)</option>
+            </select>
+          </div>
+          <!-- Single Window Mode (shown when Dual-Window is disabled) -->
+          <div id="single-window-group" style="display: none; grid-column: span 2;">
+            <div class="form-group">
+              <label for="start-min-input">Audio Slice Start (min)</label>
+              <input type="number" step="0.5" id="start-min-input" value="3.0">
+            </div>
+            <div class="form-group">
+              <label for="dur-min-input">Audio Slice Duration (min)</label>
+              <input type="number" step="0.5" id="dur-min-input" value="13.0">
+            </div>
+          </div>
+
+          <!-- Dual Window Mode (shown when Dual-Window is active) -->
+          <div id="dual-window-group" style="grid-column: span 2; display: contents;">
+            <div class="form-group">
+              <label for="w1-start-input">Window 1: Act I Start (min)</label>
+              <input type="number" step="0.5" id="w1-start-input" value="3.0">
+            </div>
+            <div class="form-group">
+              <label for="w1-dur-input">Window 1: Duration (min)</label>
+              <input type="number" step="0.5" id="w1-dur-input" value="8.0">
+            </div>
+            <div class="form-group">
+              <label for="w2-start-input">Window 2: Mid-Episode Start (min)</label>
+              <input type="number" step="0.5" id="w2-start-input" value="16.0">
+            </div>
+            <div class="form-group">
+              <label for="w2-dur-input">Window 2: Duration (min)</label>
+              <input type="number" step="0.5" id="w2-dur-input" value="8.0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reranker-model-input">Reranker Cross-Encoder</label>
+            <input type="text" id="reranker-model-input" value="BAAI/bge-reranker-v2-m3">
+          </div>
+          <div class="form-group">
+            <label for="ocr-tail-seconds-input">Closing Credits OCR Window (sec)</label>
+            <input type="number" step="5" min="30" max="300" id="ocr-tail-seconds-input" value="90" oninput="syncOcrTailInput(this.value)">
+          </div>
+          <div class="form-group">
+            <label for="ocr-interval-settings-input">Closing Credits OCR Interval (sec — capture frequency)</label>
+            <input type="number" step="0.25" min="0.25" max="5.0" id="ocr-interval-settings-input" value="1.0" oninput="syncOcrIntervalInput(this.value)">
+          </div>
+        </div>
+      </details>
+
+      <!-- Season Episodes & Candidate Comparison Banner -->
+      <div id="season-episodes-banner" style="margin-top: 14px; margin-bottom: 14px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 1.6rem; line-height: 1;">📺</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="season-banner-title" style="font-weight: 700; font-size: 0.95rem; color: #f8fafc;">Target Series & Season</span>
+                <span id="season-banner-ep-count" class="badge-disc" style="background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.78rem;">0 Episodes</span>
+              </div>
+              <div id="season-banner-subtext" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                Checking TMDB season metadata...
+              </div>
+            </div>
+          </div>
+          <div id="season-comparison-status" style="display: flex; align-items: center;">
+            <!-- Comparison badge dynamically updated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Block-Diagonal Disc Partitioning Plan Banner -->
+      <div id="disc-partitioning-banner" style="display: none; margin-top: -6px; margin-bottom: 14px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(99, 102, 241, 0.4); border-radius: 8px; padding: 12px 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="font-size: 1.3rem;">🧩</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-weight: 700; font-size: 0.88rem; color: #c7d2fe;">Block-Diagonal Disc Strategy</span>
+                <span id="disc-plan-badge" class="badge-status" style="background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); font-size: 0.72rem; padding: 2px 7px;">Active</span>
+              </div>
+              <div id="disc-plan-subtext" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                Constrains candidate matching per disc. Edit ranges below (e.g. 1-6 or 1, 3-5, 7) for specials or custom orders.
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn btn-secondary" onclick="resetDiscRangesToAuto()" style="padding: 3px 8px; font-size: 0.72rem; color: #cbd5e1;" title="Reset all custom disc ranges to sequential default">↺ Reset Ranges</button>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #e2e8f0; cursor: pointer; background: rgba(15, 23, 42, 0.6); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+              <input type="checkbox" id="block-diagonal-toggle" checked onchange="syncBlockDiagonalToggle(this.checked)">
+              <span>Enforce Disc Blocks</span>
+            </label>
+          </div>
+        </div>
+        <div id="disc-plan-chips" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <!-- Dynamic per-disc mapping pills -->
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-start" onclick="startIdentification()" style="width: 100%; padding: 12px; font-size: 1rem;">
+        ⚡ Start Identification & Hungarian Matching
+      </button>
+    </div>
+
+    <!-- Live Execution & Logs Card -->
+    <div class="card" id="progress-card" style="display: none;">
+      <div class="card-title">
+        <span id="progress-title">Processing...</span>
+        <span id="progress-pct" style="font-size: 0.9rem; color: var(--primary);">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+      <div class="log-terminal" id="log-terminal"></div>
+    </div>
+
+    <!-- Match Review & Density Matrix Card -->
+    <div class="card" id="results-card" style="display: none;">
+      <div class="card-title">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span>3. Matched Episodes &amp; Probability Density Matrix</span>
+          <span class="badge-status" id="results-count" style="background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.4); color: #60a5fa;">0 Files</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" id="btn-reassign" onclick="requestReassign()" title="Reset all manual measurements and re-solve optimal Hungarian assignment across full season">⚡ Reset Pins &amp; Re-solve Hungarian</button>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary tab-btn active" id="tab-btn-matrix" onclick="switchResultView('matrix')" style="padding: 5px 12px; font-size: 0.85rem;">▦ Probability Density Matrix</button>
+          <button class="btn btn-secondary tab-btn" id="tab-btn-table" onclick="switchResultView('table')" style="padding: 5px 12px; font-size: 0.85rem;">☰ List / Table View</button>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width: 10px; height: 10px; background: rgba(56, 189, 248, 0.9); border-radius: 2px;"></span> Measured State</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width: 10px; height: 10px; background: rgba(59, 130, 246, 0.95); border-radius: 2px;"></span> High Prob</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width: 10px; height: 10px; background: rgba(59, 130, 246, 0.25); border-radius: 2px;"></span> Low Prob</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display:inline-block; width: 10px; height: 10px; border: 2px solid #10b981; border-radius: 2px; box-shadow: 0 0 4px #10b981;"></span> Selected</span>
+        </div>
+      </div>
+
+      <!-- 1. Density Matrix View -->
+      <div id="view-matrix" style="overflow-x: auto; max-width: 100%; border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 14px; max-height: 480px; overflow-y: auto;">
+        <table class="density-table" id="density-matrix-table">
+          <thead id="density-matrix-thead"></thead>
+          <tbody id="density-matrix-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 2. Detailed Table View -->
+      <div id="view-table" style="overflow-x: auto; display: none;">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Disc / Folder</th>
+              <th>Ripped File</th>
+              <th>Duration</th>
+              <th>Matched Episode</th>
+              <th>Confidence</th>
+              <th>Proposed Output Name</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Excluded Candidates section -->
+      <div id="excluded-candidates-section" style="display: none; background: rgba(13, 19, 34, 0.5); border: 1px dashed rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 10px; margin-top: 10px; margin-bottom: 14px;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: #fca5a5; margin-bottom: 6px;">
+          Excluded From Entries (<span id="excluded-count">0</span>):
+        </div>
+        <div id="excluded-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--card-border);">
+        <label>Action Mode</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="apply-mode" value="rename" checked onchange="toggleOutputDir()">
+            In-Place Rename (Replace MKV in original folder)
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="apply-mode" value="hardlink" onchange="toggleOutputDir()">
+            Hardlink (Sonarr-Ready target folder, preserves rips)
+          </label>
+        </div>
+
+        <div class="form-group" id="output-dir-group" style="display: none;">
+          <label for="output-dir-input">Output Destination Directory</label>
+          <input type="text" id="output-dir-input" placeholder="/data/remuxes/The Vampire Diaries Season 1">
+        </div>
+
+        <button class="btn btn-success" id="btn-apply" onclick="applyRenaming()" style="margin-top: 10px; width: 100%; padding: 12px; font-size: 1rem;">
+          ✓ Apply Renaming / Organization
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT BAND: Smarter Heuristics & Filters -->
+  <aside class="layout-right-band">
+    <div class="card heuristics-panel" id="heuristics-card">
+      <div class="heuristics-title">
+        <span>⚙️ Heuristics &amp; Filters</span>
+        <span class="badge-disc" id="filter-active-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Active</span>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">
+        Filter out audiobooks, featurettes, bloopers, and non-episode extras automatically.
+      </div>
+
+      <div class="heuristics-group">
+        <label class="heuristics-label">Duration Bounds (min)</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div>
+            <span class="sub-label">Min Duration</span>
+            <input type="number" id="min-duration-input" value="20" min="1" max="180" oninput="onFilterParamChange()">
+          </div>
+          <div>
+            <span class="sub-label">Max Duration</span>
+            <input type="number" id="max-duration-input" value="70" min="0" max="300" title="0 for unlimited duration" oninput="onFilterParamChange()">
+          </div>
+        </div>
+      </div>
+
+      <div class="heuristics-group">
+        <label class="heuristics-label">Video Bitrate</label>
+        <div>
+          <span class="sub-label">Min Video Bitrate (Mbps)</span>
+          <input type="number" step="0.5" id="min-bitrate-input" value="10.0" min="0" max="100" title="Excludes low-bitrate audiobooks (e.g. 6.8 Mbps). 0 to disable." oninput="onFilterParamChange()">
+        </div>
+      </div>
+
+      <div class="heuristics-group">
+        <label class="heuristics-label">Audio Tracks &amp; Surround</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div>
+            <span class="sub-label">Min Audio Tracks</span>
+            <select id="min-audio-tracks-input" onchange="onFilterParamChange()">
+              <option value="1">1+ (Any)</option>
+              <option value="2">2+ Tracks (Episodes)</option>
+              <option value="3">3+ Tracks</option>
+              <option value="4">4+ Tracks</option>
+            </select>
+          </div>
+          <div>
+            <span class="sub-label">Surround Channels</span>
+            <select id="min-audio-channels-input" onchange="onFilterParamChange()">
+              <option value="0">Any Channels</option>
+              <option value="6">5.1+ Surround Only</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 5px;">Episodes typically have 2+ tracks and 5.1 surround.</div>
+      </div>
+
+      <div class="heuristics-group">
+        <label class="heuristics-label">Ignore Keywords in Filename</label>
+        <input type="text" id="exclude-keywords-input" value="audiobook, blooper, featurette, extra, interview, behind the scenes, music, deleted" placeholder="comma-separated" oninput="onFilterParamChange()" style="font-size: 0.75rem;">
+        <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 4px;">Excludes extras and audiobooks matching keywords.</div>
+      </div>
+
+      <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.75rem; color: var(--text-muted);" id="filter-summary-text">Auto-filtering enabled</span>
+        <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.72rem;" onclick="resetAutoFilterCandidates()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Concurrency / Performance Section -->
+    <div class="card heuristics-panel" id="concurrency-card" style="margin-top: 14px;">
+      <div class="heuristics-title">
+        <span>⚡ Parallel Transcriptions</span>
+        <span class="badge-disc" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; font-size: 0.7rem;">Intel Arc GPU</span>
+      </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Set concurrent Whisper workers to speed up batch transcription.
+      </div>
+      <div>
+        <span class="sub-label">Concurrent Workers</span>
+        <select id="concurrency-input" style="width: 100%; font-size: 0.8rem;">
+          <option value="1">1 Worker (Sequential)</option>
+          <option value="2" selected>2 Workers (Recommended - 2x speed)</option>
+          <option value="3">3 Workers (Fast - ~3x speed)</option>
+          <option value="4">4 Workers (Max Parallel)</option>
+        </select>
+      </div>
+      <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 6px;">
+        Intel Arc A380 has 6GB VRAM. 2 workers use ~1.8GB and cut season transcription time in half.
+      </div>
+    </div>
+
+    <!-- Disc Block Strategy Section -->
+    <div class="card heuristics-panel" id="disc-strategy-card" style="margin-top: 14px;">
+      <div class="heuristics-title">
+        <span>🧩 Disc Block Strategy</span>
+        <span class="badge-disc" id="strategy-badge" style="background: rgba(99, 102, 241, 0.2); color: #a5b4fc; font-size: 0.7rem;">Block-Diagonal</span>
+      </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Assume discs contain sequential episode ranges (e.g. Disc 1 = E01–E06).
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0;">
+        <label for="block-diagonal-toggle-right" style="font-size: 0.78rem; color: #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="block-diagonal-toggle-right" checked onchange="syncBlockDiagonalToggle(this.checked)">
+          <span>Block-Diagonal Constraint</span>
+        </label>
+        <span id="strategy-status-text" style="font-size: 0.7rem; color: #34d399; font-weight: 600;">Active</span>
+      </div>
+      <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 6px;">
+        Restricts candidate matching strictly to each disc's episodes, preventing false cross-disc matches.
+      </div>
+    </div>
+
+    <!-- Dual-Window Audio Sampling Section -->
+    <div class="card heuristics-panel" id="dual-window-card" style="margin-top: 14px;">
+    <!-- Closing Credits OCR Card (Runs before transcription) -->
+    <div class="card heuristics-panel" id="ocr-credits-card" style="margin-top: 14px;">
+      <div class="heuristics-title">
+        <span>🎙 Dual-Window Sampling</span>
+        <span class="badge-disc" id="dual-window-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Active</span>
+        <span>🏷️ Closing Credits OCR</span>
+        <span class="badge-disc" id="ocr-credits-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Active</span>
+      </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Transcribe Opening Act (3–11m) & Mid-Episode Climax (18–26m) separately.
+        Extract episodic guest stars from end credits before transcription.
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0;">
+        <label for="dual-window-toggle" style="font-size: 0.78rem; color: #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="dual-window-toggle" checked onchange="syncDualWindowToggle(this.checked)">
+          <span>Two-Window Chunking</span>
+        <label for="ocr-credits-toggle" style="font-size: 0.78rem; color: #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="ocr-credits-toggle" checked onchange="syncOcrCreditsToggle(this.checked)">
+          <span>End Credits Verification</span>
+        </label>
+        <span id="dual-window-status-text" style="font-size: 0.7rem; color: #34d399; font-weight: 600;">Active</span>
+        <span id="ocr-credits-status-text" style="font-size: 0.7rem; color: #34d399; font-weight: 600;">Active</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 6px;" title="Duration of the closing crawl window to scan (seconds)">
+          <span style="font-size: 0.72rem; color: #94a3b8;">Tail Window:</span>
+          <input type="number" id="ocr-tail-input" value="90" min="30" max="240" step="10" style="width: 58px; padding: 3px 6px; font-size: 0.75rem; background: rgba(15,23,42,0.8); border: 1px solid var(--card-border); color: #fff; border-radius: 4px;" oninput="syncOcrTailInput(this.value)">
+          <span style="font-size: 0.72rem; color: #94a3b8;">sec</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;" title="How often frames are captured for OCR (sampling interval in seconds)">
+          <span style="font-size: 0.72rem; color: #94a3b8;">Interval:</span>
+          <input type="number" id="ocr-interval-input" value="1.0" min="0.25" max="5.0" step="0.25" style="width: 54px; padding: 3px 6px; font-size: 0.75rem; background: rgba(15,23,42,0.8); border: 1px solid var(--card-border); color: #fff; border-radius: 4px;" oninput="syncOcrIntervalInput(this.value)">
+          <span style="font-size: 0.72rem; color: #94a3b8;">sec</span>
+        </div>
+      </div>
+      <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 6px;">
+        Resets Whisper to prevent long-audio drift and captures late plot events without exceeding GPU buffer limits.
+        Pins episodes deterministically before semantic Hungarian matching to eliminate false swaps.
+      </div>
+    </div>
+
+    <!-- Closing Credits OCR Card -->
+    <div class="card heuristics-panel" id="ocr-credits-card" style="margin-top: 14px;">
+    <!-- Dual-Window Audio Sampling Section -->
+    <div class="card heuristics-panel" id="dual-window-card" style="margin-top: 14px;">
+      <div class="heuristics-title">
+        <span>🏷️ Closing Credits OCR</span>
+        <span class="badge-disc" id="ocr-credits-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Active</span>
+        <span>🎙 Dual-Window Sampling</span>
+        <span class="badge-disc" id="dual-window-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Active</span>
+      </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Extract rotating crew (Directors, Writers) & guest stars from end credits.
+        Transcribe Opening Act (3–11m) & Mid-Episode Climax (18–26m) separately.
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0;">
+        <label for="ocr-credits-toggle" style="font-size: 0.78rem; color: #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="ocr-credits-toggle" checked onchange="syncOcrCreditsToggle(this.checked)">
+          <span>End Credits Verification</span>
+        <label for="dual-window-toggle" style="font-size: 0.78rem; color: #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="dual-window-toggle" checked onchange="syncDualWindowToggle(this.checked)">
+          <span>Two-Window Chunking</span>
+        </label>
+        <span id="ocr-credits-status-text" style="font-size: 0.7rem; color: #34d399; font-weight: 600;">Active</span>
+        <span id="dual-window-status-text" style="font-size: 0.7rem; color: #34d399; font-weight: 600;">Active</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+        <span style="font-size: 0.72rem; color: #94a3b8;">Tail Window:</span>
+        <input type="number" id="ocr-tail-input" value="90" min="30" max="240" step="10" style="width: 65px; padding: 3px 6px; font-size: 0.75rem; background: rgba(15,23,42,0.8); border: 1px solid var(--card-border); color: #fff; border-radius: 4px;" oninput="const el = document.getElementById('ocr-tail-seconds-input'); if (el) el.value = this.value;">
+        <span style="font-size: 0.72rem; color: #94a3b8;">sec</span>
+      </div>
+      <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 6px;">
+        Pins episodes deterministically before semantic Hungarian matching to eliminate false swaps.
+        Resets Whisper to prevent long-audio drift and captures late plot events without exceeding GPU buffer limits.
+      </div>
+    </div>
+  </aside>
+</div> <!-- end .three-band-layout -->
+</div> <!-- end .container -->
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let activeJobId = null;
+    let eventSource = null;
+    let currentSeasonEpisodes = [];
+    let currentTargetSeasonEpisodes = [];
+    let targetSeasonDebounceTimer = null;
+    let currentResults = [];
+    let currentExcludedCandidates = [];
+    let allDiscoveredFolders = [];
+    let selectedFolders = []; // [{ path: string, name: string }]
+    let discoveredFiles = []; // [{ path, name, folder_name, duration_min, bitrate_mbps, size_gb, audio_tracks, audio_channels, subtitle_tracks, is_candidate, exclude_reason, selected }]
+    let manualCandidateOverrides = {}; // path -> boolean
+    let currentViewMode = "matrix"; // "matrix" | "table"
+    let userOverrides = {}; // file_path -> episode_number
+    let excludedFilesList = new Set();
+    let filterDebounceTimeout = null;
+    let discCustomRanges = {}; // folder_path -> string (e.g. "1-6" or "1, 3-5, 7")
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.borderColor = isError ? "var(--danger)" : "var(--success)";
+      t.style.color = isError ? "#fca5a5" : "#86efac";
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 4000);
+    }
+
+    async function loadFolderBrowser() {
+      try {
+        const res = await fetch("/api/browse");
+        const data = await res.json();
+        allDiscoveredFolders = data.entries || [];
+        renderFolderPills();
+      } catch (err) {
+        console.error("Browse failed:", err);
+      }
+    }
+
+    function renderFolderPills() {
+      const container = document.getElementById("folder-pills");
+      container.innerHTML = "";
+
+      if (!allDiscoveredFolders || allDiscoveredFolders.length === 0) {
+        container.innerHTML = '<span style="color: var(--text-muted);">No subfolders found</span>';
+        return;
+      }
+
+      allDiscoveredFolders.forEach(entry => {
+        const isSelected = selectedFolders.some(f => f.path === entry.path);
+        const pill = document.createElement("div");
+        pill.className = `folder-pill ${isSelected ? 'active' : ''}`;
+        pill.innerHTML = `
+          <span class="pill-check">${isSelected ? '✓' : ''}</span>
+          <span>📁 ${entry.name}</span>
+          <span class="mkv-badge">${entry.mkv_count} mkv</span>
+        `;
+        pill.onclick = () => toggleFolderSelection(entry);
+        container.appendChild(pill);
+      });
+    }
+
+    function renderSelectedTags() {
+      const container = document.getElementById("selected-folders-tags");
+      const countEl = document.getElementById("selected-folders-count");
+      countEl.innerText = selectedFolders.length;
+
+      if (selectedFolders.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">No folders selected. Click folder pills above or add path below.</span>';
+        return;
+      }
+
+      container.innerHTML = "";
+      selectedFolders.forEach(f => {
+        const tag = document.createElement("div");
+        tag.className = "folder-tag";
+        tag.title = f.path;
+        tag.innerHTML = `
+          <span>💿 ${f.name}</span>
+          <span class="tag-remove" title="Remove folder" onclick="removeFolderTag('${encodeURIComponent(f.path)}')">&times;</span>
+        `;
+        container.appendChild(tag);
+      });
+    }
+
+    async function toggleFolderSelection(entry) {
+      const idx = selectedFolders.findIndex(f => f.path === entry.path);
+      if (idx >= 0) {
+        selectedFolders.splice(idx, 1);
+      } else {
+        selectedFolders.push({ path: entry.path, name: entry.name });
+        if (entry.detected_series && !document.getElementById("series-input").value) {
+          document.getElementById("series-input").value = entry.detected_series;
+        }
+        if (entry.detected_season && (!document.getElementById("season-input").value || document.getElementById("season-input").value === "1")) {
+          document.getElementById("season-input").value = entry.detected_season;
+        }
+      }
+
+      renderFolderPills();
+      renderSelectedTags();
+      await refreshFilesPreview();
+    }
+
+    async function removeFolderTag(encodedPath) {
+      const path = decodeURIComponent(encodedPath);
+      selectedFolders = selectedFolders.filter(f => f.path !== path);
+      renderFolderPills();
+      renderSelectedTags();
+      await refreshFilesPreview();
+    }
+
+    async function clearFolderSelection() {
+      selectedFolders = [];
+      renderFolderPills();
+      renderSelectedTags();
+      await refreshFilesPreview();
+    }
+
+    async function autoSelectSeasonDiscs() {
+      if (allDiscoveredFolders.length === 0) {
+        showToast("No folders discovered yet.", true);
+        return;
+      }
+
+      let series = document.getElementById("series-input").value.trim().toLowerCase();
+      let season = parseInt(document.getElementById("season-input").value, 10);
+
+      if (!series && selectedFolders.length > 0) {
+        const found = allDiscoveredFolders.find(f => f.path === selectedFolders[0].path);
+        if (found) {
+          series = (found.detected_series || "").toLowerCase();
+          season = found.detected_season || 1;
+        }
+      } else if (!series && allDiscoveredFolders.length > 0) {
+        series = (allDiscoveredFolders[0].detected_series || "").toLowerCase();
+        season = allDiscoveredFolders[0].detected_season || 1;
+      }
+
+      if (!series) {
+        showToast("Please enter a Series Title or select at least one folder first.", true);
+        return;
+      }
+
+      if (!document.getElementById("series-input").value && series) {
+        document.getElementById("series-input").value = allDiscoveredFolders[0]?.detected_series || series;
+      }
+      if (!document.getElementById("season-input").value) {
+        document.getElementById("season-input").value = season;
+      }
+
+      const matching = allDiscoveredFolders.filter(f => {
+        const fSeries = (f.detected_series || "").toLowerCase();
+        const fSeason = f.detected_season || 1;
+        const matchesSeries = fSeries === series || f.name.toLowerCase().includes(series);
+        const matchesSeason = !season || fSeason === season || f.name.toLowerCase().includes(`season ${season}`) || f.name.toLowerCase().includes(`s0${season}`) || f.name.toLowerCase().includes(`s${season}`);
+        return matchesSeries && matchesSeason;
+      });
+
+      if (matching.length === 0) {
+        showToast(`No sibling disc folders found matching "${series}" Season ${season}`, true);
+        return;
+      }
+
+      matching.forEach(entry => {
+        if (!selectedFolders.some(f => f.path === entry.path)) {
+          selectedFolders.push({ path: entry.path, name: entry.name });
+        }
+      });
+
+      renderFolderPills();
+      renderSelectedTags();
+      await refreshFilesPreview();
+      showToast(`Selected ${matching.length} disc folders for Season ${season}!`);
+    }
+
+    async function addFolderFromInput() {
+      const input = document.getElementById("folder-input");
+      const val = input.value.trim();
+      if (!val) return;
+
+      const paths = val.includes(",") ? val.split(",") : [val];
+      let added = 0;
+
+      paths.forEach(p => {
+        const cleanPath = p.trim();
+        if (cleanPath && !selectedFolders.some(f => f.path === cleanPath)) {
+          const name = cleanPath.split("/").filter(Boolean).pop() || cleanPath;
+          selectedFolders.push({ path: cleanPath, name: name });
+          added++;
+        }
+      });
+
+      input.value = "";
+      renderFolderPills();
+      renderSelectedTags();
+      await refreshFilesPreview();
+      if (added > 0) {
+        showToast(`Added ${added} folder(s) to selection.`);
+      }
+    }
+
+    function onFilterParamChange() {
+      clearTimeout(filterDebounceTimeout);
+      filterDebounceTimeout = setTimeout(() => {
+        refreshFilesPreview();
+      }, 300);
+    }
+
+    async function refreshFilesPreview() {
+      if (selectedFolders.length === 0) {
+        discoveredFiles = [];
+        renderPreviewList();
+        updateComparisonBadge();
+        return;
+      }
+
+      try {
+        const minDur = document.getElementById("min-duration-input").value || 20;
+        const maxDur = document.getElementById("max-duration-input").value || 70;
+        const minBr = document.getElementById("min-bitrate-input").value || 10.0;
+        const minAudioTracks = document.getElementById("min-audio-tracks-input").value || 1;
+        const minAudioChannels = document.getElementById("min-audio-channels-input").value || 0;
+        const excludeKw = document.getElementById("exclude-keywords-input").value || "";
+
+        const params = new URLSearchParams();
+        selectedFolders.forEach(f => params.append("folder", f.path));
+        params.append("min_duration", minDur);
+        params.append("max_duration", maxDur);
+        params.append("min_bitrate", minBr);
+        params.append("min_audio_tracks", minAudioTracks);
+        params.append("min_audio_channels", minAudioChannels);
+        params.append("exclude_keywords", excludeKw);
+
+        const res = await fetch(`/api/folder-files?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        let shouldFetchSeason = false;
+        if (data.detected_series && !document.getElementById("series-input").value) {
+          document.getElementById("series-input").value = data.detected_series;
+          shouldFetchSeason = true;
+        }
+        if (data.detected_season && (!document.getElementById("season-input").value || document.getElementById("season-input").value === "1")) {
+          document.getElementById("season-input").value = data.detected_season;
+          shouldFetchSeason = true;
+        }
+        if (shouldFetchSeason) {
+          updateSeasonTargetInfo();
+        }
+
+        discoveredFiles = (data.files || []).map(f => {
+          const override = manualCandidateOverrides[f.path];
+          const selected = override !== undefined ? override : f.is_candidate;
+          return { ...f, selected };
+        });
+
+        renderPreviewList();
+      } catch (err) {
+        console.error("Files check failed:", err);
+      }
+    }
+
+    function renderPreviewList() {
+      const list = document.getElementById("file-preview-list");
+      list.innerHTML = "";
+
+      const totalCount = discoveredFiles.length;
+      const selectedCount = discoveredFiles.filter(f => f.selected).length;
+
+      document.getElementById("preview-candidate-count").innerText = selectedCount;
+      document.getElementById("preview-total-count").innerText = totalCount;
+      document.getElementById("preview-folder-count").innerText = selectedFolders.length;
+
+      const summaryText = document.getElementById("filter-summary-text");
+      if (summaryText) {
+        summaryText.innerText = `Selected ${selectedCount} of ${totalCount} files`;
+      }
+
+      if (discoveredFiles.length === 0) {
+        if (selectedFolders.length === 0) {
+          list.innerHTML = `
+            <div style="color: var(--text-muted); padding: 36px 16px; text-align: center; font-size: 0.82rem;">
+              <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.5;">💿</div>
+              <strong>No Discs Selected</strong>
+              <div style="font-size: 0.75rem; opacity: 0.7; margin-top: 4px;">Click ripped disc folders in the center panel to discover video files.</div>
+            </div>
+          `;
+        } else {
+          list.innerHTML = `
+            <div style="color: var(--text-muted); padding: 24px 16px; text-align: center; font-size: 0.82rem;">
+              No MKV files found in selected folders.
+            </div>
+          `;
+        }
+        updateComparisonBadge();
+        return;
+      }
+
+      discoveredFiles.forEach((f, idx) => {
+        const item = document.createElement("div");
+        item.className = "file-preview-item";
+
+        let statusBadge = "";
+        if (f.selected) {
+          statusBadge = '<span class="pill-candidate">✓ Candidate</span>';
+        } else {
+          const reason = f.exclude_reason ? `Excluded: ${f.exclude_reason}` : "Excluded (Manual)";
+          statusBadge = `<span class="pill-excluded" title="${reason}">${reason}</span>`;
+        }
+
+        const discMatch = (f.folder_name || "").match(/(Disc\s*\d+|D\d+|CD\d+)/i);
+        const discShort = discMatch ? discMatch[0] : (f.folder_name && f.folder_name.length > 14 ? f.folder_name.substring(0, 12) + '…' : (f.folder_name || '-'));
+        const discBadge = `<span class="badge-disc" title="${f.folder_name || ''}">${discShort}</span>`;
+
+        const brText = f.bitrate_mbps ? `${f.bitrate_mbps} Mbps` : "-";
+        const chBadge = f.audio_channels >= 6 ? '5.1' : (f.audio_channels === 2 ? 'Stereo' : (f.audio_channels ? f.audio_channels + 'ch' : ''));
+        const audioInfo = `<span style="font-size: 0.7rem; color: #93c5fd;" title="${f.audio_tracks || 1} Audio Track(s) (${chBadge}) | ${f.subtitle_tracks || 0} Subtitle(s)">🎵 ${f.audio_tracks || 1} trk${chBadge ? ' · ' + chBadge : ''}</span>`;
+
+        item.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+            <input type="checkbox" id="chk-cand-${idx}" ${f.selected ? 'checked' : ''} onchange="toggleCandidateCheckbox(${idx})" style="cursor: pointer; width: 15px; height: 15px; accent-color: var(--primary); flex-shrink: 0;">
+            ${discBadge}
+            <strong style="color: ${f.selected ? 'var(--text)' : 'var(--text-muted)'}; font-size: 0.81rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;" title="${f.name}">${f.name}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; padding-left: 23px; gap: 6px; margin-top: 3px;">
+            <span style="color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              ${f.duration_min}m · ${brText} · ${audioInfo}
+            </span>
+            ${statusBadge}
+          </div>
+        `;
+        list.appendChild(item);
+      });
+
+      updateComparisonBadge();
+    }
+
+    function toggleCandidateCheckbox(idx) {
+      if (discoveredFiles[idx]) {
+        discoveredFiles[idx].selected = !discoveredFiles[idx].selected;
+        manualCandidateOverrides[discoveredFiles[idx].path] = discoveredFiles[idx].selected;
+        renderPreviewList();
+      }
+    }
+
+    function selectAllCandidates(val) {
+      discoveredFiles.forEach(f => {
+        f.selected = val;
+        manualCandidateOverrides[f.path] = val;
+      });
+      renderPreviewList();
+    }
+
+    function resetAutoFilterCandidates() {
+      manualCandidateOverrides = {};
+      discoveredFiles.forEach(f => {
+        f.selected = f.is_candidate;
+      });
+      renderPreviewList();
+      showToast("Reset candidate selections to match filter thresholds.");
+    }
+
+    async function updateSeasonTargetInfo() {
+      const series = document.getElementById("series-input").value.trim();
+      const season = parseInt(document.getElementById("season-input").value, 10);
+      const titleEl = document.getElementById("season-banner-title");
+      const countBadge = document.getElementById("season-banner-ep-count");
+      const subtextEl = document.getElementById("season-banner-subtext");
+
+      if (!series || isNaN(season)) {
+        if (titleEl) titleEl.innerText = "Specify Series Title & Season";
+        if (countBadge) countBadge.innerText = "- Episodes";
+        if (subtextEl) subtextEl.innerText = "Target season details will appear here";
+        currentTargetSeasonEpisodes = [];
+        updateComparisonBadge();
+        return;
+      }
+
+      if (titleEl) titleEl.innerText = `${series} — Season ${season}`;
+      if (subtextEl) subtextEl.innerText = "Fetching season details from TMDB...";
+
+      try {
+        const res = await fetch(`/api/tmdb/season?series=${encodeURIComponent(series)}&season=${season}`);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          if (subtextEl) subtextEl.innerText = err.detail || "Could not fetch season details from TMDB";
+          if (countBadge) countBadge.innerText = "? Episodes";
+          currentTargetSeasonEpisodes = [];
+          updateComparisonBadge();
+          return;
+        }
+        const data = await res.json();
+        currentTargetSeasonEpisodes = data.episodes || [];
+        const epCount = currentTargetSeasonEpisodes.length;
+        if (countBadge) countBadge.innerText = `${epCount} Episode${epCount === 1 ? '' : 's'}`;
+        if (subtextEl) {
+          subtextEl.innerText = epCount > 0 
+            ? `TMDB Season ${season}: ${epCount} total episodes (${data.episodes[0].name || 'E01'} ... ${data.episodes[epCount - 1].name || ('E' + epCount)})`
+            : "No episodes listed for this season on TMDB";
+        }
+        updateComparisonBadge();
+      } catch (e) {
+        console.error("Failed to fetch season target info:", e);
+        if (subtextEl) subtextEl.innerText = "Network error fetching TMDB details";
+        if (countBadge) countBadge.innerText = "-";
+      }
+    }
+
+    function updateComparisonBadge() {
+      const compBadge = document.getElementById("season-comparison-status");
+      if (!compBadge) return;
+      const epCount = currentTargetSeasonEpisodes.length;
+      if (epCount === 0) {
+        compBadge.innerHTML = "";
+        return;
+      }
+
+      const selectedCount = discoveredFiles.filter(f => f.selected).length;
+      if (selectedCount === 0) {
+        compBadge.innerHTML = `<span class="badge-status" style="background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.8rem; padding: 4px 10px; border-radius: 6px;">0 files selected (Season expects ${epCount} episodes)</span>`;
+        return;
+      }
+
+      if (selectedCount === epCount) {
+        compBadge.innerHTML = `<span class="badge-status" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.8rem; padding: 4px 10px; border-radius: 6px;"><span class="badge-dot" style="background: #10b981;"></span> Exact 1:1 Match (${selectedCount}/${epCount} episodes)</span>`;
+      } else if (selectedCount > epCount) {
+        const diff = selectedCount - epCount;
+        compBadge.innerHTML = `<span class="badge-status" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.8rem; padding: 4px 10px; border-radius: 6px;">⚠️ ${selectedCount} files selected vs ${epCount} episodes (${diff} extra ${diff === 1 ? 'file' : 'files'})</span>`;
+      } else {
+        const diff = epCount - selectedCount;
+        compBadge.innerHTML = `<span class="badge-status" style="background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.8rem; padding: 4px 10px; border-radius: 6px;">ℹ️ ${selectedCount} files selected of ${epCount} episodes (${diff} remaining)</span>`;
+      }
+
+      updateDiscPartitioningPlan();
+    }
+
+    function parseEpisodeRangeString(str) {
+      if (!str || !str.trim()) return [];
+      const clean = str.replace(/[eE]/g, '').trim();
+      const result = new Set();
+      clean.split(',').forEach(part => {
+        part = part.trim();
+        if (!part) return;
+        if (part.includes('-')) {
+          const bits = part.split('-').map(b => b.trim());
+          if (bits.length === 2 && !isNaN(parseInt(bits[0], 10)) && !isNaN(parseInt(bits[1], 10))) {
+            const s = parseInt(bits[0], 10);
+            const e = parseInt(bits[1], 10);
+            const min = Math.min(s, e);
+            const max = Math.max(s, e);
+            for (let i = min; i <= max; i++) result.add(i);
+          }
+        } else if (!isNaN(parseInt(part, 10))) {
+          result.add(parseInt(part, 10));
+        }
+      });
+      return Array.from(result).sort((a, b) => a - b);
+    }
+
+    function formatEpisodeRangeString(nums) {
+      if (!nums || nums.length === 0) return '';
+      nums = [...new Set(nums)].sort((a, b) => a - b);
+      const ranges = [];
+      let start = nums[0];
+      let prev = nums[0];
+      for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === prev + 1) {
+          prev = nums[i];
+        } else {
+          ranges.push(start === prev ? String(start) : start + '-' + prev);
+          start = nums[i];
+          prev = nums[i];
+        }
+      }
+      ranges.push(start === prev ? String(start) : start + '-' + prev);
+      return ranges.join(', ');
+    }
+
+    function onDiscRangeChanged(folderPathEncoded, val) {
+      const folderPath = decodeURIComponent(folderPathEncoded);
+      discCustomRanges[folderPath] = val.trim();
+      updateDiscPartitioningPlan(false);
+    }
+
+    function resetDiscRangesToAuto() {
+      discCustomRanges = {};
+      updateDiscPartitioningPlan(true);
+      showToast("Reset all disc ranges to automatic sequential slices.");
+    }
+
+    function syncBlockDiagonalToggle(val) {
+      const t1 = document.getElementById("block-diagonal-toggle");
+      const t2 = document.getElementById("block-diagonal-toggle-right");
+      if (t1) t1.checked = val;
+      if (t2) t2.checked = val;
+      const statusText = document.getElementById("strategy-status-text");
+      if (statusText) {
+        statusText.innerText = val ? "Active" : "Disabled";
+        statusText.style.color = val ? "#34d399" : "#94a3b8";
+      }
+      updateDiscPartitioningPlan(true);
+    }
+
+    function syncDualWindowToggle(val) {
+      const toggle = document.getElementById("dual-window-toggle");
+      if (toggle) toggle.checked = val;
+      const statusText = document.getElementById("dual-window-status-text");
+      if (statusText) {
+        statusText.innerText = val ? "Active" : "Disabled";
+        statusText.style.color = val ? "#34d399" : "#94a3b8";
+      }
+      const badge = document.getElementById("dual-window-badge");
+      if (badge) {
+        badge.innerText = val ? "Active" : "Disabled";
+        badge.style.color = val ? "#34d399" : "#94a3b8";
+      }
+      const singleGroup = document.getElementById("single-window-group");
+      const dualGroup = document.getElementById("dual-window-group");
+      if (singleGroup) singleGroup.style.display = val ? "none" : "contents";
+      if (dualGroup) dualGroup.style.display = val ? "contents" : "none";
+    }
+
+    function syncOcrCreditsToggle(val) {
+      const toggle = document.getElementById("ocr-credits-toggle");
+      if (toggle) toggle.checked = val;
+      const statusText = document.getElementById("ocr-credits-status-text");
+      if (statusText) {
+        statusText.innerText = val ? "Active" : "Disabled";
+        statusText.style.color = val ? "#34d399" : "#94a3b8";
+      }
+      const badge = document.getElementById("ocr-credits-badge");
+      if (badge) {
+        badge.innerText = val ? "Active" : "Disabled";
+        badge.style.color = val ? "#34d399" : "#94a3b8";
+      }
+    }
+
+    function syncOcrTailInput(val) {
+      const el1 = document.getElementById("ocr-tail-seconds-input");
+      const el2 = document.getElementById("ocr-tail-input");
+      if (el1 && el1.value != val) el1.value = val;
+      if (el2 && el2.value != val) el2.value = val;
+    }
+
+    function syncOcrIntervalInput(val) {
+      const el1 = document.getElementById("ocr-interval-settings-input");
+      const el2 = document.getElementById("ocr-interval-input");
+      if (el1 && el1.value != val) el1.value = val;
+      if (el2 && el2.value != val) el2.value = val;
+    }
+
+    function updateDiscPartitioningPlan(forceRefreshInputs = true) {
+      const banner = document.getElementById("disc-partitioning-banner");
+      const chipsContainer = document.getElementById("disc-plan-chips");
+      const badge = document.getElementById("disc-plan-badge");
+      const subtext = document.getElementById("disc-plan-subtext");
+      const isEnabled = document.getElementById("block-diagonal-toggle") ? document.getElementById("block-diagonal-toggle").checked : true;
+
+      if (selectedFolders.length <= 1) {
+        if (banner) banner.style.display = "none";
+        return;
+      }
+
+      if (banner) banner.style.display = "block";
+
+      // Natural sort on selected folders
+      const sortedFolders = [...selectedFolders].sort((a, b) => {
+        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+      });
+
+      const totalSeasonEps = currentTargetSeasonEpisodes.length;
+      if (chipsContainer && forceRefreshInputs) {
+        chipsContainer.innerHTML = "";
+      }
+
+      let currIdx = 0;
+      let totalCandidatesAcrossDiscs = 0;
+      let totalAssignedEpsAcrossDiscs = 0;
+
+      sortedFolders.forEach((folder, idx) => {
+        const candidates = discoveredFiles.filter(f => f.selected && (f.folder_path === folder.path || f.folder_name === folder.name));
+        const count = candidates.length;
+        totalCandidatesAcrossDiscs += count;
+
+        let autoRangeStr = "";
+        if (totalSeasonEps > 0 && count > 0) {
+          const startEp = currIdx + 1;
+          const endEp = Math.min(currIdx + count, totalSeasonEps);
+          if (startEp <= totalSeasonEps) {
+            autoRangeStr = (startEp === endEp) ? `${startEp}` : `${startEp}-${endEp}`;
+          }
+          currIdx = endEp;
+        }
+
+        const currentVal = discCustomRanges[folder.path] !== undefined ? discCustomRanges[folder.path] : autoRangeStr;
+        const parsedEps = parseEpisodeRangeString(currentVal);
+        totalAssignedEpsAcrossDiscs += parsedEps.length;
+
+        const isExactMatch = parsedEps.length === count && count > 0;
+        const statusBadgeColor = isExactMatch ? "#34d399" : (parsedEps.length === 0 ? "#94a3b8" : "#fbbf24");
+        const statusText = isExactMatch ? `✓ ${count} eps` : (parsedEps.length === 0 ? "0 eps" : `${parsedEps.length} eps (${count} files)`);
+
+        if (chipsContainer && forceRefreshInputs) {
+          const chip = document.createElement("div");
+          chip.id = `disc-chip-${idx}`;
+          chip.style.cssText = "display: flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; flex-wrap: wrap;";
+          chip.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-weight: 700; color: #93c5fd;" title="${folder.name}">💿 ${folder.name}</span>
+              <span class="badge-disc" style="font-size: 0.7rem; color: #cbd5e1; background: rgba(255, 255, 255, 0.08); padding: 1px 6px;">${count} file${count === 1 ? '' : 's'}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="color: #64748b; font-size: 0.72rem;">Target:</span>
+              <input type="text" class="disc-range-input" data-folder="${encodeURIComponent(folder.path)}" value="${currentVal}" placeholder="e.g. 1-6"
+                     oninput="onDiscRangeChanged('${encodeURIComponent(folder.path)}', this.value)"
+                     style="width: 88px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(99, 102, 241, 0.5); color: #34d399; font-weight: 700; border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; text-align: center;"
+                     title="Edit episode ranges for this disc (e.g. 1-6 or 1, 3-5, 7)">
+              <span id="disc-chip-status-${idx}" style="font-weight: 600; color: ${statusBadgeColor}; font-size: 0.7rem;">${statusText}</span>
+            </div>
+          `;
+          chipsContainer.appendChild(chip);
+        } else if (!forceRefreshInputs) {
+          const statusEl = document.getElementById(`disc-chip-status-${idx}`);
+          if (statusEl) {
+            statusEl.innerText = statusText;
+            statusEl.style.color = statusBadgeColor;
+          }
+        }
+      });
+
+      if (!isEnabled) {
+        if (badge) {
+          badge.innerText = "Disabled";
+          badge.style.background = "rgba(148, 163, 184, 0.15)";
+          badge.style.color = "#94a3b8";
+          badge.style.borderColor = "rgba(148, 163, 184, 0.3)";
+        }
+        if (subtext) subtext.innerText = "Disabled: model will evaluate every candidate file against all season episodes globally.";
+      } else {
+        if (badge) {
+          badge.innerText = "Active";
+          badge.style.background = "rgba(99, 102, 241, 0.2)";
+          badge.style.color = "#a5b4fc";
+          badge.style.borderColor = "rgba(99, 102, 241, 0.4)";
+        }
+        if (totalSeasonEps > 0) {
+          const hasCustom = Object.keys(discCustomRanges).length > 0;
+          if (hasCustom) {
+            if (subtext) subtext.innerHTML = `<span style="color: #a5b4fc; font-weight: 600;">Custom Ranges Active:</span> Total ${totalAssignedEpsAcrossDiscs} target episodes assigned across discs. Model will match within specified blocks.`;
+          } else if (totalCandidatesAcrossDiscs === totalSeasonEps) {
+            if (subtext) subtext.innerHTML = `<span style="color: #34d399; font-weight: 600;">✓ Perfect Partition:</span> Total ${totalCandidatesAcrossDiscs} candidate files match all ${totalSeasonEps} season episodes sequentially. Click ranges to customize if needed.`;
+          } else if (totalCandidatesAcrossDiscs > totalSeasonEps) {
+            const extra = totalCandidatesAcrossDiscs - totalSeasonEps;
+            if (subtext) subtext.innerHTML = `<span style="color: #fbbf24; font-weight: 600;">⚠️ ${totalCandidatesAcrossDiscs} files vs ${totalSeasonEps} episodes (${extra} extra).</span> Uncheck extras on left, or set custom disc ranges.`;
+          } else {
+            const missing = totalSeasonEps - totalCandidatesAcrossDiscs;
+            if (subtext) subtext.innerHTML = `<span style="color: #60a5fa; font-weight: 600;">ℹ️ ${totalCandidatesAcrossDiscs} files of ${totalSeasonEps} episodes (${missing} remaining).</span> Model will match each disc to its range.`;
+          }
+        }
+      }
+    }
+
+    function toggleOutputDir() {
+      const mode = document.querySelector('input[name="apply-mode"]:checked').value;
+      const group = document.getElementById("output-dir-group");
+      group.style.display = mode === "hardlink" ? "block" : "none";
+      if (mode === "hardlink" && !document.getElementById("output-dir-input").value) {
+        const series = document.getElementById("series-input").value;
+        const season = document.getElementById("season-input").value;
+        let baseParent = "/data/remuxes";
+        if (selectedFolders.length > 0) {
+          const fPath = selectedFolders[0].path;
+          baseParent = fPath.substring(0, fPath.lastIndexOf("/"));
+        }
+        document.getElementById("output-dir-input").value = `${baseParent}/${series} Season ${season}`;
+      }
+    }
+
+    async function startIdentification() {
+      let folders = selectedFolders.map(f => f.path);
+      const manualInput = document.getElementById("folder-input").value.trim();
+      if (manualInput && !folders.includes(manualInput)) {
+        folders.push(manualInput);
+      }
+
+      const series = document.getElementById("series-input").value.trim();
+      const season = parseInt(document.getElementById("season-input").value, 10);
+      const minDuration = parseInt(document.getElementById("min-duration-input").value, 10);
+      const maxDuration = parseInt(document.getElementById("max-duration-input").value, 10);
+      const minBitrate = parseFloat(document.getElementById("min-bitrate-input").value);
+      const minAudioTracks = parseInt(document.getElementById("min-audio-tracks-input").value, 10) || 1;
+      const minAudioChannels = parseInt(document.getElementById("min-audio-channels-input").value, 10) || 0;
+      const excludeKeywords = document.getElementById("exclude-keywords-input").value.trim();
+      const isDual = document.getElementById("dual-window-toggle") ? document.getElementById("dual-window-toggle").checked : true;
+      let startMin = 3.0;
+      let durationMin = 13.0;
+      let w1Start = 3.0;
+      let w1Dur = 8.0;
+      let w2Start = 16.0;
+      let w2Dur = 8.0;
+
+      if (isDual) {
+        w1Start = parseFloat(document.getElementById("w1-start-input")?.value || "3.0");
+        w1Dur = parseFloat(document.getElementById("w1-dur-input")?.value || "8.0");
+        w2Start = parseFloat(document.getElementById("w2-start-input")?.value || "16.0");
+        w2Dur = parseFloat(document.getElementById("w2-dur-input")?.value || "8.0");
+        startMin = w1Start;
+        durationMin = w1Dur + w2Dur;
+      } else {
+        startMin = parseFloat(document.getElementById("start-min-input")?.value || "3.0");
+        durationMin = parseFloat(document.getElementById("dur-min-input")?.value || "13.0");
+      }
+      const whisperModel = document.getElementById("whisper-model-input").value;
+      const rerankerModel = document.getElementById("reranker-model-input").value;
+      const device = document.getElementById("device-input").value;
+      const concurrency = parseInt(document.getElementById("concurrency-input")?.value || "2", 10);
+      const blockDiagonal = document.getElementById("block-diagonal-toggle") ? document.getElementById("block-diagonal-toggle").checked : true;
+      const dualWindow = document.getElementById("dual-window-toggle") ? document.getElementById("dual-window-toggle").checked : true;
+      const ocrCredits = document.getElementById("ocr-credits-toggle") ? document.getElementById("ocr-credits-toggle").checked : true;
+      const ocrTailSeconds = parseFloat(document.getElementById("ocr-tail-seconds-input")?.value || document.getElementById("ocr-tail-input")?.value || "90.0");
+      const ocrSampleInterval = parseFloat(document.getElementById("ocr-interval-settings-input")?.value || document.getElementById("ocr-interval-input")?.value || "1.0");
+
+      const discRangesMap = {};
+      selectedFolders.forEach(sf => {
+        if (discCustomRanges[sf.path]) {
+          discRangesMap[sf.path] = discCustomRanges[sf.path];
+          discRangesMap[sf.name] = discCustomRanges[sf.path];
+        } else {
+          const inputEl = document.querySelector(`input[data-folder="${encodeURIComponent(sf.path)}"]`);
+          if (inputEl && inputEl.value.trim()) {
+            discRangesMap[sf.path] = inputEl.value.trim();
+            discRangesMap[sf.name] = inputEl.value.trim();
+          }
+        }
+      });
+
+      if (folders.length === 0) {
+        showToast("Please select at least one source folder / disc.", true);
+        return;
+      }
+      if (!series || isNaN(season)) {
+        showToast("Please provide series title and season number.", true);
+        return;
+      }
+
+      const selectedFiles = discoveredFiles.filter(f => f.selected).map(f => f.path);
+      if (discoveredFiles.length > 0 && selectedFiles.length === 0) {
+        showToast("No files selected as candidates. Please check at least one file.", true);
+        return;
+      }
+
+      document.getElementById("btn-start").disabled = true;
+      document.getElementById("progress-card").style.display = "block";
+      document.getElementById("results-card").style.display = "none";
+      document.getElementById("log-terminal").innerHTML = "";
+
+      userOverrides = {};
+      excludedFilesList = new Set();
+
+      try {
+        const res = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            folders: folders,
+            selected_files: selectedFiles,
+            series,
+            season,
+            min_duration: minDuration,
+            max_duration: maxDuration,
+            min_bitrate: minBitrate,
+            min_audio_tracks: minAudioTracks,
+            min_audio_channels: minAudioChannels,
+            exclude_keywords: excludeKeywords,
+            start_min: startMin,
+            duration_min: durationMin,
+            w1_start_min: w1Start,
+            w1_duration_min: w1Dur,
+            w2_start_min: w2Start,
+            w2_duration_min: w2Dur,
+            whisper_model: whisperModel,
+            reranker_model: rerankerModel,
+            device: device,
+            concurrency: concurrency,
+            block_diagonal: blockDiagonal,
+            dual_window: dualWindow,
+            ocr_credits: ocrCredits,
+            ocr_tail_seconds: ocrTailSeconds,
+            ocr_sample_interval: ocrSampleInterval,
+            disc_ranges: discRangesMap,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to start job");
+        }
+        activeJobId = data.job_id;
+        localStorage.setItem("activeJobId", activeJobId);
+        listenToJob(activeJobId);
+      } catch (err) {
+        showToast("Failed to start job: " + err, true);
+        document.getElementById("btn-start").disabled = false;
+      }
+    }
+
+    function appendLog(entry) {
+      const terminal = document.getElementById("log-terminal");
+      const line = document.createElement("div");
+      line.className = "log-line";
+      const lvlClass = "log-" + (entry.level || "info");
+      line.innerHTML = `<span class="log-time">[${entry.time}]</span> <span class="${lvlClass}">${entry.message}</span>`;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function listenToJob(jobId) {
+      if (eventSource) eventSource.close();
+
+      eventSource = new EventSource(`/api/jobs/${jobId}/events`);
+
+      eventSource.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "init") {
+          msg.data.logs.forEach(appendLog);
+          if (msg.data.progress) updateProgressBar(msg.data.progress);
+        } else if (msg.type === "log") {
+          appendLog(msg.data);
+        } else if (msg.type === "status") {
+          if (msg.data.progress) updateProgressBar(msg.data.progress);
+          if (msg.data.status === "completed") {
+            onJobCompleted(jobId);
+          } else if (msg.data.status === "error") {
+            document.getElementById("btn-start").disabled = false;
+            showToast("Identification failed. Check logs.", true);
+          }
+        }
+      };
+
+      eventSource.onerror = () => {
+        eventSource.close();
+      };
+    }
+
+    function updateProgressBar(progress) {
+      const pct = progress.percent || 0;
+      document.getElementById("progress-bar").style.width = pct + "%";
+      document.getElementById("progress-pct").innerText = pct + "%";
+      document.getElementById("progress-title").innerText = progress.text || "Processing...";
+    }
+
+    async function onJobCompleted(jobId) {
+      document.getElementById("btn-start").disabled = false;
+      const res = await fetch(`/api/jobs/${jobId}`);
+      const job = await res.json();
+
+      currentSeasonEpisodes = job.season_episodes || [];
+      currentResults = job.results || [];
+      currentExcludedCandidates = job.excluded_candidates || [];
+
+      renderAllResults();
+      showToast("Identification complete! Please review results below.");
+    }
+
+    function switchResultView(mode) {
+      currentViewMode = mode;
+      document.getElementById("view-matrix").style.display = mode === "matrix" ? "block" : "none";
+      document.getElementById("view-table").style.display = mode === "table" ? "block" : "none";
+      document.getElementById("tab-btn-matrix").classList.toggle("active", mode === "matrix");
+      document.getElementById("tab-btn-table").classList.toggle("active", mode === "table");
+    }
+
+    function renderAllResults() {
+      renderDensityMatrix();
+      renderResultsTable();
+      renderExcludedCandidates();
+
+      document.getElementById("results-count").innerText = `${currentResults.length} Files`;
+      document.getElementById("results-card").style.display = "block";
+      document.getElementById("results-card").scrollIntoView({ behavior: "smooth" });
+      toggleOutputDir();
+    }
+
+    function renderDensityMatrix() {
+      const thead = document.getElementById("density-matrix-thead");
+      const tbody = document.getElementById("density-matrix-tbody");
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const htr = document.createElement("tr");
+      htr.innerHTML = `
+        <th class="sticky-col-1">Ripped File (Candidate Entry)</th>
+        <th class="sticky-col-2">Assigned Ep</th>
+      `;
+      currentSeasonEpisodes.forEach(ep => {
+        const th = document.createElement("th");
+        th.innerHTML = `<span title="E${ep.episode_number}: ${ep.name}">E${String(ep.episode_number).padStart(2, '0')}</span>`;
+        htr.appendChild(th);
+      });
+      htr.innerHTML += `<th>Action</th>`;
+      thead.appendChild(htr);
+
+      currentResults.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+
+        let confClass = "conf-high";
+        if (r.confidence < 0.5) confClass = "conf-low";
+        else if (r.confidence < 0.8) confClass = "conf-med";
+
+        let rowHtml = `
+          <td class="sticky-col-1">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="badge-disc">${r.folder_name || '-'}</span>
+              </div>
+              <strong style="font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis;" title="${r.file_name}">${r.file_name}</strong>
+              <span style="font-size: 0.7rem; color: var(--text-muted);">${r.duration_min}m | ${r.bitrate_mbps ? r.bitrate_mbps + ' Mbps' : ''}</span>
+            </div>
+          </td>
+          <td class="sticky-col-2">
+            <span class="confidence-pill ${r.is_pinned ? 'conf-high' : confClass}" style="${r.is_pinned ? 'border: 1px solid #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.15);' : ''}" title="${r.episode_title || ''}${r.credit_evidence && r.credit_evidence.length > 0 ? ' • ' + r.credit_evidence.join(', ') : ''}">E${String(r.episode_number).padStart(2, '0')} (${(r.confidence * 100).toFixed(0)}%)</span>
+            ${r.is_pinned ? `<span style="font-size: 0.65rem; color: #38bdf8; font-weight: 600; display: block; margin-top: 2px;" title="Measured state (100% certainty). Click cell to unpin.">⚛️ Measured</span>` : ''}
+            ${r.is_ambiguous ? `<span style="font-size: 0.65rem; color: #f59e0b; font-weight: 600; display: block; margin-top: 2px;" title="Low margin between top scores (gap: ${((r.margin || 0) * 100).toFixed(1)}%). Review recommended.">⚠️ Low Margin</span>` : ''}
+          </td>
+        `;
+
+        currentSeasonEpisodes.forEach(ep => {
+          const prob = (r.all_scores && r.all_scores[String(ep.episode_number)]) !== undefined
+            ? r.all_scores[String(ep.episode_number)]
+            : 0;
+          const isSelected = r.episode_number === ep.episode_number;
+          const isOffBlock = (prob === 0);
+
+          let bgStyle = "";
+          let borderStyle = "";
+          let cellContent = "";
+
+          if (isSelected) {
+            if (r.is_pinned) {
+              bgStyle = 'rgba(56, 189, 248, 0.35)';
+              borderStyle = 'border: 2px solid #38bdf8 !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.65); font-weight: bold; color: #ffffff;';
+              cellContent = '⚛️ 100%';
+            } else {
+              bgStyle = 'rgba(16, 185, 129, 0.28)';
+              borderStyle = 'border: 2px solid #10b981 !important; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); font-weight: bold; color: #ffffff;';
+              const pctText = prob > 0 ? (prob * 100).toFixed(0) + '%' : '✓ Selected';
+              cellContent = `✓ ${pctText}`;
+            }
+          } else if (isOffBlock) {
+            bgStyle = 'rgba(15, 23, 42, 0.45)';
+            cellContent = `<span style="opacity: 0.25; font-size: 0.68rem;">-</span>`;
+          } else {
+            const alpha = Math.min(0.96, Math.max(0.04, Math.pow(prob, 0.55) * 0.95));
+            bgStyle = `rgba(59, 130, 246, ${alpha})`;
+            const pctText = prob >= 0.01 ? (prob * 100).toFixed(0) + '%' : (prob > 0 ? '<1%' : '0%');
+            cellContent = pctText;
+          }
+
+          let cellTitle = "";
+          if (isSelected && r.is_pinned) {
+            cellTitle = `${r.file_name}\nTarget: E${ep.episode_number} - ${ep.name}\n⚛️ Measured State (100% Certainty)\nClick to unpin and re-expand wavefunction`;
+          } else if (isOffBlock) {
+            cellTitle = `${r.file_name}\nTarget: E${ep.episode_number} - ${ep.name}\n(Off-disc candidate for ${r.folder_name || 'this disc'})\nClick to measure and collapse state to E${ep.episode_number}`;
+          } else {
+            cellTitle = `${r.file_name}\nTarget: E${ep.episode_number} - ${ep.name}\nAmplitude: ${(prob * 100).toFixed(2)}%\nClick to measure and collapse state to E${ep.episode_number}`;
+          }
+
+          rowHtml += `
+            <td class="density-cell ${isSelected ? 'selected' : ''} ${isOffBlock ? 'off-block' : ''}"
+                style="background-color: ${bgStyle}; ${borderStyle} ${isOffBlock && !isSelected ? 'color: rgba(148, 163, 184, 0.35); cursor: pointer;' : ''}"
+                onclick="switchEpisodeAssignment(${idx}, ${ep.episode_number})"
+                title="${cellTitle}">
+              ${cellContent}
+            </td>
+          `;
+        });
+
+        rowHtml += `
+          <td>
+            <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.72rem; color: #f87171;" onclick="excludeCandidateResult('${encodeURIComponent(r.file_path)}')" title="Exclude this ripped file and reorder remaining entries">✕ Exclude</button>
+          </td>
+        `;
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function switchEpisodeAssignment(fileIndex, newEpNum) {
+      const current = currentResults[fileIndex];
+      if (!current) return;
+
+      if (current.episode_number === newEpNum && current.is_pinned) {
+        delete userOverrides[current.file_path];
+        showToast(`Released pin on ${current.file_name} — wavefunction restored.`);
+      } else {
+        userOverrides[current.file_path] = newEpNum;
+        showToast(`⚛️ Measured ${current.file_name} -> E${String(newEpNum).padStart(2, '0')} (100%). Re-solving Hungarian with exclusion...`);
+      }
+
+      await callServerReassign();
+    }
+
+    function updateProposedName(idx) {
+      const r = currentResults[idx];
+      const ep = currentSeasonEpisodes.find(e => e.episode_number === r.episode_number);
+      const series = document.getElementById("series-input").value;
+      const season = parseInt(document.getElementById("season-input").value, 10);
+      const ext = r.file_name.substring(r.file_name.lastIndexOf("."));
+
+      const title = ep ? ep.name : `Episode ${r.episode_number}`;
+      const safeTitle = title.replace(/[/\\?%*:|"<>]/g, "");
+      const newName = `${series} - S${String(season).padStart(2, '0')}E${String(r.episode_number).padStart(2, '0')} - ${safeTitle}${ext}`;
+      r.proposed_name = newName;
+      r.episode_title = title;
+      if (r.all_scores && r.all_scores[String(r.episode_number)] !== undefined) {
+        r.confidence = r.all_scores[String(r.episode_number)];
+        const scores = Object.values(r.all_scores).sort((a, b) => b - a);
+        const top1 = scores[0] || r.confidence;
+        const top2 = scores[1] || 0;
+        r.margin = top1 - top2;
+        r.is_ambiguous = r.margin < 0.05 && !r.is_pinned;
+      }
+    }
+
+    async function excludeCandidateResult(encodedPath) {
+      const path = decodeURIComponent(encodedPath);
+      excludedFilesList.add(path);
+      delete userOverrides[path];
+      await callServerReassign();
+      showToast("Excluded candidate and reordered remaining entries.");
+    }
+
+    async function reAddCandidateResult(encodedPath) {
+      const path = decodeURIComponent(encodedPath);
+      excludedFilesList.delete(path);
+      await callServerReassign();
+      showToast("Re-added candidate and updated assignments.");
+    }
+
+    async function requestReassign() {
+      userOverrides = {};
+      await callServerReassign(true);
+      showToast("Reset all manual pins and re-solved Hungarian assignment globally!");
+    }
+
+    async function callServerReassign(resetAll = false) {
+      if (!activeJobId) return;
+
+      try {
+        const res = await fetch(`/api/jobs/${activeJobId}/reassign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            excluded_files: Array.from(excludedFilesList),
+            overrides: userOverrides,
+            reset_overrides: resetAll,
+          }),
+        });
+
+        if (!res.ok) throw new Error("Reassign failed");
+        const data = await res.json();
+        currentResults = data.results || [];
+        currentExcludedCandidates = data.excluded || [];
+        if (data.user_overrides) {
+          userOverrides = data.user_overrides;
+        }
+        renderAllResults();
+      } catch (err) {
+        console.error("Reassign failed:", err);
+        showToast("Failed to re-assign: " + err, true);
+      }
+    }
+
+    function renderExcludedCandidates() {
+      const section = document.getElementById("excluded-candidates-section");
+      const list = document.getElementById("excluded-list");
+      const countEl = document.getElementById("excluded-count");
+
+      if (!currentExcludedCandidates || currentExcludedCandidates.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      countEl.innerText = currentExcludedCandidates.length;
+      list.innerHTML = "";
+
+      currentExcludedCandidates.forEach(item => {
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;";
+        row.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="badge-disc">${item.folder_name || '-'}</span>
+            <span style="color: var(--text-muted); text-decoration: line-through;">${item.file_name}</span>
+            <span style="color: var(--text-muted); font-size: 0.75rem;">(${item.duration_min}m)</span>
+          </div>
+          <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.72rem; color: var(--success);" onclick="reAddCandidateResult('${encodeURIComponent(item.file_path)}')">+ Re-add to Entries</button>
+        `;
+        list.appendChild(row);
+      });
+
+      section.style.display = "block";
+    }
+
+    function renderResultsTable() {
+      const tbody = document.getElementById("results-tbody");
+      tbody.innerHTML = "";
+
+      currentResults.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+
+        let confClass = "conf-high";
+        if (r.confidence < 0.5) confClass = "conf-low";
+        else if (r.confidence < 0.8) confClass = "conf-med";
+
+        let selectHtml = `<select id="ep-select-${idx}" onchange="onEpisodeTableSelect(${idx})">`;
+        currentSeasonEpisodes.forEach(ep => {
+          const selected = ep.episode_number === r.episode_number ? "selected" : "";
+          selectHtml += `<option value="${ep.episode_number}" ${selected}>E${String(ep.episode_number).padStart(2, '0')}: ${ep.name}</option>`;
+        });
+        selectHtml += "</select>";
+
+        tr.innerHTML = `
+          <td><span class="badge-disc">${r.folder_name || '-'}</span></td>
+          <td><strong>${r.file_name}</strong></td>
+          <td style="color: var(--text-muted);">${r.duration_min}m</td>
+          <td>${selectHtml}</td>
+          <td>
+            <span class="confidence-pill ${r.is_pinned ? 'conf-high' : confClass}" style="${r.is_pinned ? 'border: 1px solid #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.15);' : ''}" title="${r.credit_evidence && r.credit_evidence.length > 0 ? r.credit_evidence.join(', ') : ''}">${(r.confidence * 100).toFixed(1)}%</span>
+            ${r.is_pinned ? `<span style="font-size: 0.68rem; color: #38bdf8; display: block; margin-top: 2px;" title="Measured state (100% certainty)">⚛️ Measured</span>` : ''}
+            ${r.is_ambiguous ? `<span style="font-size: 0.68rem; color: #f59e0b; display: block; margin-top: 2px;" title="Top score gap is only ${((r.margin || 0) * 100).toFixed(1)}%. Review recommended.">⚠️ Low Margin</span>` : ''}
+          </td>
+          <td id="target-name-${idx}" style="font-family: var(--font-mono); font-size: 0.85rem; color: #6ee7b7;">${r.proposed_name}</td>
+          <td>
+            <button class="btn btn-secondary" style="padding: 2px 6px; font-size: 0.72rem; color: #f87171;" onclick="excludeCandidateResult('${encodeURIComponent(r.file_path)}')">✕ Exclude</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function onEpisodeTableSelect(idx) {
+      const newEpNum = parseInt(document.getElementById(`ep-select-${idx}`).value, 10);
+      switchEpisodeAssignment(idx, newEpNum);
+    }
+
+    async function applyRenaming() {
+      const mode = document.querySelector('input[name="apply-mode"]:checked').value;
+      const series = document.getElementById("series-input").value;
+      const season = parseInt(document.getElementById("season-input").value, 10);
+      const outputDir = mode === "hardlink" ? document.getElementById("output-dir-input").value.trim() : null;
+
+      const assignments = currentResults.map((r, idx) => ({
+        file_path: r.file_path,
+        episode_number: r.episode_number,
+        custom_name: r.proposed_name,
+      }));
+
+      const btn = document.getElementById("btn-apply");
+      btn.disabled = true;
+      btn.innerText = "Applying changes...";
+
+      try {
+        const res = await fetch("/api/apply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            series,
+            season,
+            mode,
+            output_dir: outputDir,
+            assignments,
+          }),
+        });
+
+        const data = await res.json();
+        const successCount = data.actions.filter(a => a.status === "success").length;
+        showToast(`Successfully applied ${mode} to ${successCount} files!`);
+        btn.innerText = `✓ Successfully Applied (${successCount}/${data.actions.length})`;
+      } catch (err) {
+        showToast("Error applying renaming: " + err, true);
+        btn.disabled = false;
+        btn.innerText = "✓ Apply Renaming / Organization";
+      }
+    }
+
+    // Initialize
+    loadFolderBrowser();
+    fetch("/api/config").then(r => r.ok ? r.json() : null).then(cfg => {
+      if (cfg) {
+        if (cfg.audio_start_min !== undefined) {
+          const el = document.getElementById("start-min-input");
+          if (el) el.value = cfg.audio_start_min;
+        }
+        if (cfg.audio_duration_min !== undefined) {
+          const el = document.getElementById("dur-min-input");
+          if (el) el.value = cfg.audio_duration_min;
+        }
+        if (cfg.w1_start_min !== undefined) {
+          const el = document.getElementById("w1-start-input");
+          if (el) el.value = cfg.w1_start_min;
+        }
+        if (cfg.w1_duration_min !== undefined) {
+          const el = document.getElementById("w1-dur-input");
+          if (el) el.value = cfg.w1_duration_min;
+        }
+        if (cfg.w2_start_min !== undefined) {
+          const el = document.getElementById("w2-start-input");
+          if (el) el.value = cfg.w2_start_min;
+        }
+        if (cfg.w2_duration_min !== undefined) {
+          const el = document.getElementById("w2-dur-input");
+          if (el) el.value = cfg.w2_duration_min;
+        }
+        if (cfg.default_dual_window !== undefined) {
+          syncDualWindowToggle(cfg.default_dual_window);
+        }
+        if (cfg.default_block_diagonal !== undefined) {
+          syncBlockDiagonalToggle(cfg.default_block_diagonal);
+        }
+        if (cfg.default_ocr_credits !== undefined) {
+          syncOcrCreditsToggle(cfg.default_ocr_credits);
+        }
+        if (cfg.ocr_tail_seconds !== undefined) {
+          const tailSec = cfg.ocr_tail_seconds;
+          const el1 = document.getElementById("ocr-tail-seconds-input");
+          if (el1) el1.value = tailSec;
+          const el2 = document.getElementById("ocr-tail-input");
+          if (el2) el2.value = tailSec;
+          syncOcrTailInput(cfg.ocr_tail_seconds);
+        }
+        if (cfg.ocr_sample_interval !== undefined) {
+          syncOcrIntervalInput(cfg.ocr_sample_interval);
+        }
+      }
+    }).catch(() => {});
+
+    // Event listeners for series/season updates to refresh TMDB season episode count
+    document.getElementById("series-input").addEventListener("input", () => {
+      clearTimeout(targetSeasonDebounceTimer);
+      targetSeasonDebounceTimer = setTimeout(updateSeasonTargetInfo, 400);
+    });
+    document.getElementById("season-input").addEventListener("input", () => {
+      clearTimeout(targetSeasonDebounceTimer);
+      targetSeasonDebounceTimer = setTimeout(updateSeasonTargetInfo, 400);
+    });
+
+    // Check for previous active job or initialize season banner
+    const savedJobId = localStorage.getItem("activeJobId");
+    if (savedJobId) {
+      fetch(`/api/jobs/${savedJobId}`).then(r => r.ok ? r.json() : null).then(job => {
+        if (!job) {
+          updateSeasonTargetInfo();
+          return;
+        }
+        activeJobId = savedJobId;
+        if (job.request) {
+          if (job.request.folders && job.request.folders.length > 0) {
+            selectedFolders = job.request.folders.map(p => ({
+              path: p,
+              name: p.split("/").filter(Boolean).pop() || p
+            }));
+            renderFolderPills();
+            renderSelectedTags();
+            refreshFilesPreview();
+          } else if (job.request.folder) {
+            selectedFolders = [{
+              path: job.request.folder,
+              name: job.request.folder.split("/").filter(Boolean).pop() || job.request.folder
+            }];
+            renderFolderPills();
+            renderSelectedTags();
+            refreshFilesPreview();
+          }
+          if (job.request.series) document.getElementById("series-input").value = job.request.series;
+          if (job.request.season) document.getElementById("season-input").value = job.request.season;
+        }
+        updateSeasonTargetInfo();
+        if (job.status === "running") {
+          document.getElementById("progress-card").style.display = "block";
+          document.getElementById("btn-start").disabled = true;
+          listenToJob(savedJobId);
+        } else if (job.status === "completed" && job.results && job.results.length > 0) {
+          currentSeasonEpisodes = job.season_episodes || [];
+          currentResults = job.results || [];
+          currentExcludedCandidates = job.excluded_candidates || [];
+          renderAllResults();
+        }
+      }).catch(err => {
+        console.error(err);
+        updateSeasonTargetInfo();
+      });
+    } else {
+      // Fetch initial series/season banner (default: The Vampire Diaries Season 1)
+      updateSeasonTargetInfo();
+      renderPreviewList();
+    }
+  </script>
+</body>
+</html>
